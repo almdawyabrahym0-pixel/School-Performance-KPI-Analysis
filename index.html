@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Performance KPI</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  :root{
+    --bg:#0a0d14; --card:#121828; --line:#1f2839; --text:#e9edf5; --muted:#98a2b6;
+    --accent:#e11d48; --bar:#33415c; --bar2:#5c6b85;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px 48px}
+  header{padding:34px 0 0}
+  .hrow{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline;justify-content:space-between}
+  h1{font-size:28px;font-weight:600;margin:0;letter-spacing:-.015em}
+  .sub{font-size:14px;color:var(--muted);margin:6px 0 0;max-width:760px}
+  .src{font-size:14px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);
+    padding-bottom:2px;white-space:nowrap}
+  .src:hover{border-color:var(--accent)}
+  .filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;
+    margin:22px 0 16px;padding:13px 16px;background:var(--card);
+    border:1px solid var(--line);border-radius:14px}
+  .fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .flabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-right:2px}
+  .pill{font:inherit;font-size:13px;line-height:1.2;color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;
+    transition:border-color .12s,color .12s}
+  .pill:hover{color:var(--text);border-color:#2f3d54}
+  .pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+  .kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+  .kpi .v{font-size:24px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .kpi .s{font-size:12px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px 6px;min-width:0}
+  .card h2{font-size:15px;font-weight:600;margin:0 0 2px}
+  .card .note{font-size:12px;color:var(--muted);margin:0 0 4px;min-height:18px}
+  .chart{width:100%;height:300px}
+  .span2{grid-column:1/-1}
+  footer code{overflow-wrap:anywhere}
+  footer{margin-top:20px;font-size:12px;color:var(--muted);line-height:1.7;max-width:900px}
+  footer b{color:#c3cbdb;font-weight:600}
+  @media (max-width:820px){
+    .grid{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .chart{height:280px}
+    h1{font-size:26px}
+  }
+  @media (max-width:520px){
+    .wrap{padding:0 24px 36px}
+    header{padding-top:24px}
+    h1{font-size:23px}
+    .filters{gap:10px 16px;padding:12px}
+    .kpi .v{font-size:21px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hrow">
+      <div>
+        <h1>School Performance KPI</h1>
+        <p class="sub">Assessment scores across five campuses, twelve subject departments and eight assessment types, 2024&ndash;2025. Filter the view and every card and chart follows.</p>
+      </div>
+      <a class="src" href="https://github.com/almdawyabrahym0-pixel/School-Performance-KPI-Analysis" target="_blank" rel="noopener">Source data &rarr;</a>
+    </div>
+  </header>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">Average score</div><div class="v" id="k1">&mdash;</div><div class="s" id="k1s">&nbsp;</div></div>
+    <div class="kpi"><div class="k">Assessments in view</div><div class="v" id="k2">&mdash;</div><div class="s" id="k2s">&nbsp;</div></div>
+    <div class="kpi"><div class="k">Highest campus</div><div class="v" id="k3">&mdash;</div><div class="s" id="k3s">&nbsp;</div></div>
+    <div class="kpi"><div class="k">Campus spread</div><div class="v" id="k4">&mdash;</div><div class="s" id="k4s">&nbsp;</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Average score by campus</h2>
+      <p class="note" id="n1">All five campuses are within one point of each other.</p>
+      <div class="chart" id="c1"></div>
+    </div>
+    <div class="card">
+      <h2>Average score by subject</h2>
+      <p class="note" id="n2">Departments teaching the filtered assessments, highest at the top.</p>
+      <div class="chart" id="c2"></div>
+    </div>
+    <div class="card">
+      <h2>Average score by assessment type</h2>
+      <p class="note" id="n3">Midterms sit lowest of the main assessment types.</p>
+      <div class="chart" id="c3"></div>
+    </div>
+    <div class="card">
+      <h2>Average score by exam year</h2>
+      <p class="note" id="n4">The dataset covers exams sat in 2024 and 2025.</p>
+      <div class="chart" id="c4"></div>
+    </div>
+    <div class="card span2">
+      <h2>How far apart the campuses are</h2>
+      <p class="note" id="n5">Each dot is a campus average; the dashed line is the overall average for the current filters.</p>
+      <div class="chart" id="c5" style="height:260px"></div>
+    </div>
+  </div>
+
+  <footer>
+    <b>Basis.</b> Built from <code>Data/school_dataset.xlsx</code>: 13,485 assessment records joined to students, classes, courses, departments, campuses and terms; aggregated at build time into 718 filter cells and embedded as JSON. Score is <code>score_points</code>, which the project already records on a 0&ndash;100 scale (the <code>max_mark</code> column is a weighting, not the denominator). 13,067 records carry a score; the 418 without one are counted in the assessment totals but not in any average. 60 records score above 100 and are kept as recorded.
+    <br><b>Reading the charts.</b> Some axes start above zero so small differences stay visible; the numbers are on every bar. These are descriptive averages of recorded assessments, not evidence that a campus, subject or assessment type causes a score.
+  </footer>
+</div>
+
+<script id="data" type="application/json">{"meta":{"records":13485,"scored":13067,"students":1800,"learners":1798,"teachers":145,"campuses":5,"subjects":12,"date_min":"2024-01-01","date_max":"2025-07-03","overall":69.83,"above100":60},"campuses":["6th October","Alex West","Maadi","Nasr City","Sheikh Zayed"],"subjects":["Arts","Business","Engineering Basics","Humanities","IT","Languages","Mathematics","Music","PE","Science","Social Studies","Support Services"],"kinds":["Assignment","Attendance","Final","Midterm","Project","Quiz"],"years":["2024","2025"],"cells":[[0,0,0,0,45,44,3351.0],[0,0,0,1,26,22,1558.7],[0,0,1,0,8,8,566.1],[0,0,1,1,10,10,761.3],[0,0,2,0,12,11,867.4],[0,0,2,1,8,8,526.1],[0,0,3,0,27,26,1988.6],[0,0,3,1,13,13,923.7],[0,0,4,0,22,22,1573.7],[0,0,4,1,12,11,831.3],[0,0,5,0,47,47,3429.6],[0,0,5,1,25,24,1674.8],[0,1,0,0,41,41,2635.6],[0,1,0,1,21,20,1402.0],[0,1,1,0,18,16,1174.4],[0,1,1,1,5,5,243.1],[0,1,2,0,8,8,641.9],[0,1,2,1,9,9,670.8],[0,1,3,0,28,25,1805.5],[0,1,3,1,13,13,898.5],[0,1,4,0,21,20,1397.1],[0,1,4,1,4,4,294.4],[0,1,5,0,38,38,2734.0],[0,1,5,1,17,17,1146.4],[0,2,0,0,52,51,3534.9],[0,2,0,1,22,22,1473.9],[0,2,1,0,13,13,980.6],[0,2,1,1,8,8,606.4],[0,2,2,0,15,15,1027.9],[0,2,2,1,6,6,442.8],[0,2,3,0,29,29,2110.4],[0,2,3,1,14,13,895.6],[0,2,4,0,20,20,1382.6],[0,2,4,1,11,11,756.3],[0,2,5,0,40,40,2761.1],[0,2,5,1,26,25,1788.7],[0,3,0,0,42,41,2872.9],[0,3,0,1,15,13,925.7],[0,3,1,0,13,13,887.4],[0,3,1,1,8,8,518.9],[0,3,2,0,11,11,750.3],[0,3,2,1,7,7,565.4],[0,3,3,0,16,16,1197.8],[0,3,3,1,10,10,678.1],[0,3,4,0,23,23,1621.5],[0,3,4,1,6,6,433.9],[0,3,5,0,28,28,1903.6],[0,3,5,1,13,13,991.4],[0,4,0,0,80,78,5622.9],[0,4,0,1,44,42,2774.6],[0,4,1,0,22,22,1535.9],[0,4,1,1,9,9,599.5],[0,4,2,0,30,29,1984.1],[0,4,2,1,10,9,623.8],[0,4,3,0,39,39,2728.5],[0,4,3,1,24,23,1503.6],[0,4,4,0,39,39,2871.3],[0,4,4,1,17,17,1166.6],[0,4,5,0,80,79,5559.1],[0,4,5,1,31,29,1971.4],[0,5,0,0,28,26,1826.5],[0,5,0,1,10,9,631.9],[0,5,1,0,6,6,436.9],[0,5,1,1,4,4,331.1],[0,5,2,0,4,4,256.7],[0,5,2,1,5,5,344.4],[0,5,3,0,17,17,1190.7],[0,5,3,1,6,5,389.1],[0,5,4,0,8,8,476.2],[0,5,4,1,6,6,446.0],[0,5,5,0,24,23,1661.3],[0,5,5,1,5,5,352.8],[0,6,0,0,85,82,5908.5],[0,6,0,1,35,35,2377.7],[0,6,1,0,17,17,1136.5],[0,6,1,1,14,14,1003.1],[0,6,2,0,25,24,1652.0],[0,6,2,1,18,18,1261.2],[0,6,3,0,44,43,2989.5],[0,6,3,1,17,17,1235.0],[0,6,4,0,28,28,1908.6],[0,6,4,1,17,17,1195.9],[0,6,5,0,57,53,3649.8],[0,6,5,1,26,25,1909.9],[0,7,0,0,40,39,2553.5],[0,7,0,1,19,18,1189.4],[0,7,1,0,9,8,545.3],[0,7,1,1,3,3,227.2],[0,7,2,0,6,5,353.2],[0,7,2,1,8,8,497.1],[0,7,3,0,19,19,1451.8],[0,7,3,1,11,10,731.1],[0,7,4,0,14,14,1036.2],[0,7,4,1,5,5,313.0],[0,7,5,0,22,21,1494.4],[0,7,5,1,13,13,953.4],[0,8,0,0,41,37,2555.1],[0,8,0,1,23,23,1745.3],[0,8,1,0,11,11,778.7],[0,8,1,1,6,6,441.3],[0,8,2,0,23,22,1532.9],[0,8,2,1,7,7,497.6],[0,8,3,0,28,26,1739.9],[0,8,3,1,16,16,1022.8],[0,8,4,0,26,24,1710.5],[0,8,4,1,8,8,524.1],[0,8,5,0,55,54,3662.9],[0,8,5,1,22,22,1588.4],[0,9,0,0,57,53,3867.5],[0,9,0,1,32,32,2237.8],[0,9,1,0,22,22,1400.3],[0,9,1,1,9,9,578.3],[0,9,2,0,27,27,1900.8],[0,9,2,1,12,12,819.0],[0,9,3,0,23,22,1518.6],[0,9,3,1,19,19,1288.1],[0,9,4,0,35,33,2370.1],[0,9,4,1,27,23,1711.9],[0,9,5,0,67,66,4880.0],[0,9,5,1,28,28,1907.3],[0,10,0,0,27,27,1774.0],[0,10,0,1,19,18,1208.7],[0,10,1,0,4,4,190.6],[0,10,1,1,3,3,270.5],[0,10,2,0,8,8,556.9],[0,10,2,1,7,7,477.9],[0,10,3,0,25,23,1599.9],[0,10,3,1,12,11,689.8],[0,10,4,0,15,15,1068.5],[0,10,4,1,8,8,506.2],[0,10,5,0,22,22,1585.7],[0,10,5,1,10,9,607.7],[0,11,0,0,58,57,3994.2],[0,11,0,1,38,37,2609.9],[0,11,1,0,31,31,2122.8],[0,11,1,1,11,11,848.5],[0,11,2,0,22,22,1439.5],[0,11,2,1,6,6,354.5],[0,11,3,0,38,36,2390.6],[0,11,3,1,15,14,1001.1],[0,11,4,0,31,30,2173.1],[0,11,4,1,18,18,1176.8],[0,11,5,0,52,51,3556.1],[0,11,5,1,25,23,1539.9],[1,0,0,0,37,36,2511.0],[1,0,0,1,11,11,735.2],[1,0,1,0,10,10,702.0],[1,0,1,1,3,3,156.6],[1,0,2,0,6,6,372.4],[1,0,2,1,1,1,52.9],[1,0,3,0,23,22,1567.7],[1,0,3,1,11,9,674.8],[1,0,4,0,13,13,917.2],[1,0,4,1,5,5,345.8],[1,0,5,0,22,22,1568.9],[1,0,5,1,15,15,1025.5],[1,1,0,0,16,14,1136.7],[1,1,0,1,18,17,1156.4],[1,1,1,0,9,7,457.1],[1,1,1,1,4,4,256.5],[1,1,2,0,7,7,559.3],[1,1,2,1,4,4,278.1],[1,1,3,0,12,12,838.3],[1,1,3,1,6,6,420.6],[1,1,4,0,12,10,698.4],[1,1,4,1,13,12,811.0],[1,1,5,0,11,11,832.8],[1,1,5,1,10,10,680.6],[1,2,0,0,26,26,1933.6],[1,2,0,1,13,13,895.1],[1,2,1,0,13,13,942.2],[1,2,1,1,10,9,548.6],[1,2,2,0,10,10,721.2],[1,2,2,1,7,6,434.3],[1,2,3,0,17,17,1140.6],[1,2,3,1,16,16,1096.6],[1,2,4,0,17,17,1233.5],[1,2,4,1,7,7,542.5],[1,2,5,0,32,31,2326.8],[1,2,5,1,21,21,1457.9],[1,3,0,0,25,23,1646.0],[1,3,0,1,11,11,888.6],[1,3,1,0,8,8,577.1],[1,3,1,1,4,3,239.9],[1,3,2,0,8,8,648.8],[1,3,2,1,1,1,68.7],[1,3,3,0,6,6,383.6],[1,3,3,1,5,5,314.8],[1,3,4,0,8,8,572.5],[1,3,4,1,11,11,716.1],[1,3,5,0,21,20,1465.2],[1,3,5,1,10,10,705.1],[1,4,0,0,55,53,3733.9],[1,4,0,1,25,24,1565.7],[1,4,1,0,15,14,872.9],[1,4,1,1,10,10,726.2],[1,4,2,0,16,15,1135.5],[1,4,2,1,11,11,785.1],[1,4,3,0,37,36,2449.3],[1,4,3,1,13,13,866.5],[1,4,4,0,21,21,1505.6],[1,4,4,1,6,6,451.7],[1,4,5,0,54,53,3637.1],[1,4,5,1,12,12,874.8],[1,5,0,0,13,13,953.8],[1,5,0,1,5,5,319.5],[1,5,1,0,7,7,547.6],[1,5,2,0,2,2,113.7],[1,5,2,1,2,2,132.7],[1,5,3,0,3,3,189.2],[1,5,3,1,3,3,186.8],[1,5,4,0,6,6,431.5],[1,5,4,1,5,5,365.5],[1,5,5,0,8,7,487.2],[1,5,5,1,3,3,179.9],[1,6,0,0,34,33,2430.9],[1,6,0,1,22,21,1506.1],[1,6,1,0,13,12,837.8],[1,6,1,1,10,10,742.3],[1,6,2,0,18,18,1250.8],[1,6,2,1,11,10,749.7],[1,6,3,0,24,24,1711.1],[1,6,3,1,15,14,945.2],[1,6,4,0,22,20,1527.3],[1,6,4,1,8,8,532.3],[1,6,5,0,23,23,1723.5],[1,6,5,1,21,21,1419.1],[1,7,0,0,21,21,1501.9],[1,7,0,1,11,11,746.5],[1,7,1,0,7,7,567.4],[1,7,1,1,2,2,146.6],[1,7,2,0,5,5,326.1],[1,7,2,1,7,7,506.9],[1,7,3,0,12,11,816.1],[1,7,3,1,5,5,312.8],[1,7,4,0,9,9,578.8],[1,7,4,1,5,5,319.2],[1,7,5,0,17,17,1142.4],[1,7,5,1,12,11,802.7],[1,8,0,0,25,25,1834.3],[1,8,0,1,16,16,1186.8],[1,8,1,0,9,9,547.0],[1,8,1,1,2,2,123.6],[1,8,2,0,6,6,406.8],[1,8,2,1,2,2,119.6],[1,8,3,0,24,24,1670.5],[1,8,3,1,5,4,277.7],[1,8,4,0,12,10,698.0],[1,8,4,1,6,6,432.9],[1,8,5,0,24,22,1431.2],[1,8,5,1,15,15,1052.3],[1,9,0,0,46,46,3142.4],[1,9,0,1,14,12,962.7],[1,9,1,0,20,18,1303.7],[1,9,1,1,8,7,527.0],[1,9,2,0,14,13,768.9],[1,9,2,1,3,3,210.0],[1,9,3,0,26,26,1686.7],[1,9,3,1,10,10,677.1],[1,9,4,0,14,14,937.4],[1,9,4,1,7,6,406.7],[1,9,5,0,45,45,3144.1],[1,9,5,1,10,10,752.0],[1,10,0,0,16,15,1213.2],[1,10,0,1,6,5,363.2],[1,10,1,0,8,8,568.2],[1,10,1,1,3,3,192.7],[1,10,2,0,7,7,445.3],[1,10,2,1,7,7,551.4],[1,10,3,0,10,10,680.8],[1,10,3,1,3,3,199.7],[1,10,4,0,11,10,746.5],[1,10,4,1,5,5,349.7],[1,10,5,0,16,14,1017.9],[1,10,5,1,13,12,843.7],[1,11,0,0,43,43,2970.8],[1,11,0,1,15,15,951.2],[1,11,1,0,19,18,1186.1],[1,11,1,1,5,5,373.0],[1,11,2,0,14,14,1021.6],[1,11,2,1,3,3,178.7],[1,11,3,0,32,32,2203.2],[1,11,3,1,9,9,638.2],[1,11,4,0,28,28,2003.6],[1,11,4,1,7,7,488.9],[1,11,5,0,34,33,2238.2],[1,11,5,1,16,15,1185.2],[2,0,0,0,39,37,2781.6],[2,0,0,1,14,13,922.4],[2,0,1,0,12,12,727.5],[2,0,1,1,4,4,276.4],[2,0,2,0,11,11,820.2],[2,0,2,1,5,5,394.4],[2,0,3,0,14,14,946.9],[2,0,3,1,13,13,983.3],[2,0,4,0,21,20,1389.9],[2,0,4,1,10,10,697.3],[2,0,5,0,32,32,2284.9],[2,0,5,1,12,12,813.6],[2,1,0,0,26,24,1714.7],[2,1,0,1,17,17,1288.7],[2,1,1,0,11,11,816.0],[2,1,1,1,1,0,0.0],[2,1,2,0,15,15,1045.8],[2,1,2,1,4,3,188.3],[2,1,3,0,20,20,1367.1],[2,1,3,1,4,4,238.6],[2,1,4,0,11,11,784.6],[2,1,4,1,10,10,636.3],[2,1,5,0,18,17,1109.3],[2,1,5,1,14,14,991.9],[2,2,0,0,42,39,2687.7],[2,2,0,1,17,17,1248.2],[2,2,1,0,14,13,926.5],[2,2,1,1,7,7,420.6],[2,2,2,0,18,17,1114.5],[2,2,2,1,5,4,261.1],[2,2,3,0,21,21,1290.9],[2,2,3,1,14,14,998.8],[2,2,4,0,14,13,918.7],[2,2,4,1,11,10,739.2],[2,2,5,0,35,35,2442.2],[2,2,5,1,9,9,627.9],[2,3,0,0,25,25,1793.0],[2,3,0,1,10,10,689.5],[2,3,1,0,10,10,657.7],[2,3,1,1,6,6,475.5],[2,3,2,0,12,12,819.8],[2,3,2,1,7,7,490.6],[2,3,3,0,15,14,976.1],[2,3,3,1,5,5,335.2],[2,3,4,0,11,11,839.5],[2,3,4,1,5,5,355.2],[2,3,5,0,27,25,1703.2],[2,3,5,1,12,12,811.4],[2,4,0,0,56,55,3806.5],[2,4,0,1,35,33,2187.6],[2,4,1,0,17,13,1082.1],[2,4,1,1,11,10,671.9],[2,4,2,0,20,20,1363.1],[2,4,2,1,9,9,641.0],[2,4,3,0,39,39,2738.8],[2,4,3,1,23,22,1542.6],[2,4,4,0,28,26,1836.4],[2,4,4,1,18,18,1218.6],[2,4,5,0,51,50,3468.4],[2,4,5,1,34,33,2340.9],[2,5,0,0,12,12,850.4],[2,5,0,1,11,11,714.0],[2,5,1,0,5,5,325.6],[2,5,1,1,2,2,149.4],[2,5,2,0,9,9,628.9],[2,5,2,1,4,3,243.4],[2,5,3,0,9,9,597.6],[2,5,3,1,5,5,397.6],[2,5,4,0,3,3,213.2],[2,5,4,1,2,2,157.4],[2,5,5,0,13,13,848.7],[2,5,5,1,12,12,909.8],[2,6,0,0,43,42,2767.0],[2,6,0,1,18,15,1122.7],[2,6,1,0,17,17,1100.9],[2,6,1,1,5,5,381.2],[2,6,2,0,16,15,981.9],[2,6,2,1,13,13,863.0],[2,6,3,0,28,26,1903.2],[2,6,3,1,11,11,707.7],[2,6,4,0,17,17,1137.2],[2,6,4,1,9,9,640.8],[2,6,5,0,50,50,3735.9],[2,6,5,1,24,23,1608.8],[2,7,0,0,20,20,1458.1],[2,7,0,1,9,8,585.0],[2,7,1,0,13,13,904.8],[2,7,1,1,5,5,379.0],[2,7,2,0,9,9,664.3],[2,7,2,1,5,5,290.2],[2,7,3,0,11,11,750.8],[2,7,3,1,5,5,331.6],[2,7,4,0,10,9,548.6],[2,7,4,1,7,7,515.2],[2,7,5,0,21,20,1314.4],[2,7,5,1,10,10,701.8],[2,8,0,0,33,33,2568.4],[2,8,0,1,28,28,2015.9],[2,8,1,0,10,9,624.2],[2,8,1,1,8,8,567.3],[2,8,2,0,14,13,903.0],[2,8,2,1,2,2,128.2],[2,8,3,0,24,24,1647.9],[2,8,3,1,4,4,274.7],[2,8,4,0,15,15,1040.7],[2,8,4,1,11,11,693.4],[2,8,5,0,38,36,2533.1],[2,8,5,1,21,21,1501.8],[2,9,0,0,42,41,2928.7],[2,9,0,1,29,27,1708.8],[2,9,1,0,15,14,987.5],[2,9,1,1,5,5,384.1],[2,9,2,0,10,9,624.4],[2,9,2,1,7,7,492.5],[2,9,3,0,32,31,2286.6],[2,9,3,1,12,12,834.8],[2,9,4,0,28,28,1942.0],[2,9,4,1,9,9,666.1],[2,9,5,0,47,46,2989.3],[2,9,5,1,28,26,1783.7],[2,10,0,0,13,13,884.0],[2,10,0,1,11,10,679.5],[2,10,1,0,14,14,1093.5],[2,10,1,1,4,4,240.6],[2,10,2,0,6,4,272.8],[2,10,2,1,3,3,125.7],[2,10,3,0,17,16,1046.5],[2,10,3,1,11,11,795.3],[2,10,4,0,15,12,803.1],[2,10,4,1,2,2,131.8],[2,10,5,0,19,17,1105.7],[2,10,5,1,8,8,578.9],[2,11,0,0,53,53,3478.5],[2,11,0,1,29,29,1972.4],[2,11,1,0,17,15,1020.6],[2,11,1,1,18,16,1127.2],[2,11,2,0,9,9,595.9],[2,11,2,1,10,10,656.9],[2,11,3,0,28,26,1748.1],[2,11,3,1,14,14,846.6],[2,11,4,0,23,23,1727.2],[2,11,4,1,11,11,729.7],[2,11,5,0,40,39,2724.5],[2,11,5,1,19,19,1372.4],[3,0,0,0,48,46,3168.2],[3,0,0,1,15,14,976.7],[3,0,1,0,14,13,950.1],[3,0,1,1,8,8,555.7],[3,0,2,0,11,11,715.3],[3,0,2,1,8,8,634.8],[3,0,3,0,28,27,1891.3],[3,0,3,1,9,9,617.6],[3,0,4,0,25,25,1660.1],[3,0,4,1,9,8,539.9],[3,0,5,0,46,46,3234.6],[3,0,5,1,20,18,1194.7],[3,1,0,0,43,43,3000.1],[3,1,0,1,16,16,1151.6],[3,1,1,0,12,12,877.4],[3,1,1,1,9,8,562.7],[3,1,2,0,14,11,827.7],[3,1,2,1,6,6,360.1],[3,1,3,0,23,23,1664.8],[3,1,3,1,17,16,1083.8],[3,1,4,0,25,25,1685.8],[3,1,4,1,8,8,616.1],[3,1,5,0,32,30,2141.1],[3,1,5,1,19,19,1415.0],[3,2,0,0,49,46,3261.3],[3,2,0,1,18,18,1108.1],[3,2,1,0,12,12,746.4],[3,2,1,1,3,2,149.3],[3,2,2,0,21,19,1352.0],[3,2,2,1,9,9,555.4],[3,2,3,0,25,25,1697.7],[3,2,3,1,13,12,890.1],[3,2,4,0,21,21,1532.7],[3,2,4,1,18,18,1230.7],[3,2,5,0,43,40,2703.7],[3,2,5,1,19,19,1320.7],[3,3,0,0,40,39,2782.4],[3,3,0,1,16,16,1115.6],[3,3,1,0,11,11,763.9],[3,3,1,1,9,8,527.7],[3,3,2,0,8,8,578.8],[3,3,2,1,5,5,341.0],[3,3,3,0,33,32,2155.2],[3,3,3,1,11,11,686.6],[3,3,4,0,12,10,570.9],[3,3,4,1,6,6,467.5],[3,3,5,0,34,33,2385.5],[3,3,5,1,19,17,1256.4],[3,4,0,0,87,86,5944.7],[3,4,0,1,48,47,3377.7],[3,4,1,0,39,37,2431.6],[3,4,1,1,12,12,823.8],[3,4,2,0,27,27,1926.3],[3,4,2,1,16,15,1107.3],[3,4,3,0,47,45,3190.5],[3,4,3,1,34,33,2358.0],[3,4,4,0,46,42,2819.7],[3,4,4,1,20,20,1340.8],[3,4,5,0,82,78,5471.4],[3,4,5,1,38,38,2730.2],[3,5,0,0,29,29,1945.5],[3,5,0,1,19,19,1237.5],[3,5,1,0,10,10,747.8],[3,5,1,1,2,2,121.9],[3,5,2,0,8,8,563.9],[3,5,2,1,2,2,110.8],[3,5,3,0,14,13,944.6],[3,5,3,1,10,10,690.5],[3,5,4,0,14,14,912.6],[3,5,4,1,6,6,464.4],[3,5,5,0,20,19,1307.6],[3,5,5,1,12,12,808.2],[3,6,0,0,97,96,6828.7],[3,6,0,1,38,35,2457.2],[3,6,1,0,28,24,1608.6],[3,6,1,1,12,12,847.4],[3,6,2,0,16,15,975.7],[3,6,2,1,7,7,495.4],[3,6,3,0,37,37,2612.2],[3,6,3,1,25,24,1594.9],[3,6,4,0,31,29,2067.7],[3,6,4,1,12,12,794.9],[3,6,5,0,58,57,3989.0],[3,6,5,1,46,45,3018.7],[3,7,0,0,28,28,1932.4],[3,7,0,1,23,22,1499.3],[3,7,1,0,14,13,985.6],[3,7,1,1,7,7,466.3],[3,7,2,0,7,6,453.0],[3,7,2,1,3,3,177.0],[3,7,3,0,23,22,1483.3],[3,7,3,1,11,11,711.7],[3,7,4,0,20,19,1379.7],[3,7,4,1,7,7,500.5],[3,7,5,0,36,32,2276.2],[3,7,5,1,16,16,974.9],[3,8,0,0,52,50,3759.3],[3,8,0,1,29,28,2114.6],[3,8,1,0,13,13,823.6],[3,8,1,1,10,9,602.1],[3,8,2,0,20,19,1394.5],[3,8,2,1,12,11,731.1],[3,8,3,0,27,27,1776.4],[3,8,3,1,11,11,719.1],[3,8,4,0,20,19,1291.0],[3,8,4,1,12,12,838.6],[3,8,5,0,45,45,3032.0],[3,8,5,1,26,26,1800.4],[3,9,0,0,72,71,5003.5],[3,9,0,1,28,28,1958.6],[3,9,1,0,18,18,1223.4],[3,9,1,1,15,15,1096.1],[3,9,2,0,19,19,1525.2],[3,9,2,1,8,8,547.5],[3,9,3,0,50,50,3324.4],[3,9,3,1,17,17,1260.0],[3,9,4,0,35,34,2355.7],[3,9,4,1,17,17,1261.7],[3,9,5,0,59,57,4130.2],[3,9,5,1,32,31,2226.7],[3,10,0,0,22,22,1559.0],[3,10,0,1,14,14,901.0],[3,10,1,0,8,7,520.0],[3,10,1,1,3,3,190.4],[3,10,2,0,11,11,740.7],[3,10,2,1,4,4,257.3],[3,10,3,0,19,17,1283.0],[3,10,3,1,8,8,495.7],[3,10,4,0,18,18,1210.6],[3,10,4,1,5,5,309.3],[3,10,5,0,29,28,1991.3],[3,10,5,1,11,11,752.8],[3,11,0,0,80,76,5225.1],[3,11,0,1,44,43,3135.1],[3,11,1,0,21,21,1480.8],[3,11,1,1,12,11,731.3],[3,11,2,0,25,23,1697.0],[3,11,2,1,9,9,622.9],[3,11,3,0,49,49,3462.0],[3,11,3,1,17,16,990.0],[3,11,4,0,33,32,2307.6],[3,11,4,1,16,16,1067.0],[3,11,5,0,50,49,3524.9],[3,11,5,1,26,24,1637.9],[4,0,0,0,33,32,2270.1],[4,0,0,1,15,13,960.3],[4,0,1,0,17,16,1113.9],[4,0,1,1,6,6,450.6],[4,0,2,0,9,9,590.6],[4,0,2,1,4,4,268.5],[4,0,3,0,23,23,1569.1],[4,0,3,1,9,9,566.4],[4,0,4,0,20,20,1348.7],[4,0,4,1,6,6,345.8],[4,0,5,0,35,33,2391.3],[4,0,5,1,19,19,1477.0],[4,1,0,0,29,28,2001.8],[4,1,0,1,20,19,1395.8],[4,1,1,0,16,15,949.4],[4,1,1,1,8,8,680.6],[4,1,2,0,13,12,911.5],[4,1,2,1,3,3,248.6],[4,1,3,0,17,17,1140.9],[4,1,3,1,10,10,635.7],[4,1,4,0,19,19,1228.6],[4,1,4,1,5,5,339.8],[4,1,5,0,22,21,1462.9],[4,1,5,1,16,16,1171.4],[4,2,0,0,44,42,2718.2],[4,2,0,1,17,16,1210.1],[4,2,1,0,15,14,1060.6],[4,2,1,1,8,8,577.6],[4,2,2,0,23,23,1509.4],[4,2,2,1,6,6,405.2],[4,2,3,0,36,36,2481.4],[4,2,3,1,14,14,903.4],[4,2,4,0,22,21,1456.6],[4,2,4,1,10,10,722.8],[4,2,5,0,35,35,2439.7],[4,2,5,1,17,17,1289.3],[4,3,0,0,41,41,2842.1],[4,3,0,1,10,10,700.2],[4,3,1,0,12,11,748.3],[4,3,1,1,7,7,466.0],[4,3,2,0,15,14,873.4],[4,3,2,1,5,5,368.1],[4,3,3,0,20,19,1286.0],[4,3,3,1,6,6,439.7],[4,3,4,0,13,13,814.1],[4,3,4,1,13,13,837.0],[4,3,5,0,24,23,1555.4],[4,3,5,1,18,16,1012.8],[4,4,0,0,62,60,4207.8],[4,4,0,1,33,32,2241.3],[4,4,1,0,18,18,1304.3],[4,4,1,1,13,13,932.9],[4,4,2,0,15,15,991.3],[4,4,2,1,14,13,864.6],[4,4,3,0,40,37,2672.2],[4,4,3,1,18,16,1035.6],[4,4,4,0,40,38,2528.2],[4,4,4,1,11,11,785.0],[4,4,5,0,58,56,3972.3],[4,4,5,1,38,38,2667.3],[4,5,0,0,23,23,1592.5],[4,5,0,1,8,8,595.1],[4,5,1,0,6,6,417.3],[4,5,1,1,1,1,49.8],[4,5,2,0,6,5,391.9],[4,5,3,0,9,8,591.1],[4,5,3,1,5,5,316.3],[4,5,4,0,17,17,1167.5],[4,5,4,1,3,3,235.3],[4,5,5,0,25,24,1684.7],[4,5,5,1,11,11,609.5],[4,6,0,0,64,63,4431.6],[4,6,0,1,32,32,2199.1],[4,6,1,0,26,26,1867.8],[4,6,1,1,6,5,354.4],[4,6,2,0,17,17,1096.3],[4,6,2,1,13,13,1009.6],[4,6,3,0,46,46,3084.7],[4,6,3,1,15,15,1041.5],[4,6,4,0,42,36,2595.2],[4,6,4,1,12,11,711.8],[4,6,5,0,41,39,2594.0],[4,6,5,1,25,24,1669.9],[4,7,0,0,23,22,1663.1],[4,7,0,1,17,17,1111.6],[4,7,1,0,10,10,651.2],[4,7,1,1,4,4,281.2],[4,7,2,0,10,10,695.7],[4,7,2,1,3,3,163.0],[4,7,3,0,16,15,1048.7],[4,7,3,1,8,8,568.3],[4,7,4,0,20,20,1441.5],[4,7,4,1,7,7,514.1],[4,7,5,0,21,20,1501.6],[4,7,5,1,11,10,615.3],[4,8,0,0,51,50,3413.9],[4,8,0,1,10,9,634.7],[4,8,1,0,14,14,1075.8],[4,8,1,1,6,6,453.8],[4,8,2,0,13,12,835.6],[4,8,2,1,4,4,296.5],[4,8,3,0,21,21,1478.8],[4,8,3,1,15,15,1127.0],[4,8,4,0,26,25,1807.8],[4,8,4,1,11,11,712.9],[4,8,5,0,36,34,2406.4],[4,8,5,1,18,18,1284.0],[4,9,0,0,46,45,3146.6],[4,9,0,1,31,31,2045.0],[4,9,1,0,19,16,1264.9],[4,9,1,1,3,3,184.5],[4,9,2,0,21,18,1195.9],[4,9,2,1,6,6,369.2],[4,9,3,0,44,42,2790.0],[4,9,3,1,12,12,858.2],[4,9,4,0,31,31,1944.9],[4,9,4,1,17,16,1105.0],[4,9,5,0,45,43,2927.8],[4,9,5,1,21,20,1503.5],[4,10,0,0,18,15,1093.2],[4,10,0,1,10,9,520.4],[4,10,1,0,16,16,1148.8],[4,10,1,1,5,5,397.4],[4,10,2,0,13,12,778.7],[4,10,2,1,4,4,258.3],[4,10,3,0,14,14,1002.8],[4,10,3,1,7,6,396.7],[4,10,4,0,8,8,519.8],[4,10,4,1,7,6,459.1],[4,10,5,0,17,15,956.0],[4,10,5,1,9,9,606.5],[4,11,0,0,47,43,3051.1],[4,11,0,1,25,23,1585.3],[4,11,1,0,15,15,993.5],[4,11,1,1,12,12,804.4],[4,11,2,0,13,13,861.9],[4,11,2,1,13,10,752.3],[4,11,3,0,20,20,1458.5],[4,11,3,1,13,13,946.1],[4,11,4,0,27,27,1914.8],[4,11,4,1,14,12,843.5],[4,11,5,0,45,43,2912.5],[4,11,5,1,19,19,1341.9]]}</script>
+<script>
+(function(){
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const ACCENT = '#e11d48', BAR = '#33415c', BAR2 = '#5c6b85';
+  const state = {campus:-1, subject:-1, kind:-1, year:-1};
+  const CFG = {responsive:true, displayModeBar:false};
+  const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+
+  function layout(extra){
+    const base = {
+      paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+      font:{family:FONT, size:12, color:'#98a2b6'},
+      margin:{l:44,r:14,t:10,b:34}, showlegend:false,
+      xaxis:{gridcolor:'#1f2839', zeroline:false, linecolor:'#1f2839', tickfont:{color:'#98a2b6',size:11}, automargin:true},
+      yaxis:{gridcolor:'#1f2839', zeroline:false, linecolor:'#1f2839', tickfont:{color:'#98a2b6',size:11}, automargin:true},
+      hoverlabel:{bgcolor:'#121828', bordercolor:'#1f2839', font:{color:'#e9edf5',family:FONT,size:12}},
+      bargap:0.5, hovermode:'closest'
+    };
+    return Object.assign(base, extra||{});
+  }
+
+  // ---------- filters ----------
+  const groups = [
+    {key:'campus', label:'Campus', opts:D.campuses},
+    {key:'subject', label:'Subject', opts:D.subjects},
+    {key:'kind', label:'Type', opts:D.kinds},
+    {key:'year', label:'Year', opts:D.years}
+  ];
+  const bar = document.getElementById('filters');
+  groups.forEach(g=>{
+    const wrap = document.createElement('div');
+    wrap.className='fgroup';
+    const lb = document.createElement('span');
+    lb.className='flabel'; lb.textContent=g.label; wrap.appendChild(lb);
+    [{v:-1,t:'All'}].concat(g.opts.map((o,i)=>({v:i,t:o}))).forEach(o=>{
+      const b=document.createElement('button');
+      b.className='pill'+(state[g.key]===o.v?' active':'');
+      b.type='button'; b.textContent=o.t; b.dataset.key=g.key; b.dataset.val=o.v;
+      b.addEventListener('click',()=>{
+        state[g.key]=o.v;
+        bar.querySelectorAll('[data-key="'+g.key+'"]').forEach(el=>el.classList.toggle('active',+el.dataset.val===o.v));
+        render();
+      });
+      wrap.appendChild(b);
+    });
+    bar.appendChild(wrap);
+  });
+
+  // ---------- aggregation ----------
+  function add(map,key,ns,sum){ const a=map.get(key)||{n:0,sum:0}; a.n+=ns; a.sum+=sum; map.set(key,a); }
+
+  function aggregate(){
+    const acc = {camp:new Map(), subj:new Map(), kind:new Map(), year:new Map(), n:0, ns:0, sum:0};
+    for(const c of D.cells){
+      const ci=c[0], si=c[1], ki=c[2], yi=c[3], n=c[4], ns=c[5], sum=c[6];
+      if(state.campus>=0 && ci!==state.campus) continue;
+      if(state.subject>=0 && si!==state.subject) continue;
+      if(state.kind>=0 && ki!==state.kind) continue;
+      if(state.year>=0 && yi!==state.year) continue;
+      acc.n+=n; acc.ns+=ns; acc.sum+=sum;
+      add(acc.camp,ci,ns,sum); add(acc.subj,si,ns,sum); add(acc.kind,ki,ns,sum); add(acc.year,yi,ns,sum);
+    }
+    return acc;
+  }
+
+  function series(map, labels, filterFn){
+    const out=[];
+    for(let i=0;i<labels.length;i++){
+      if(filterFn && !filterFn(i)) continue;
+      const a=map.get(i);
+      if(!a || a.n===0) continue;
+      out.push({i:i, label:labels[i], n:a.n, avg:a.sum/a.n});
+    }
+    return out;
+  }
+
+  function fmt(x){ return x==null?'\u2014':x.toFixed(2)+'%'; }
+
+  function render(){
+    const acc = aggregate();
+    const overall = acc.ns ? acc.sum/acc.ns : null;
+
+    const camps = series(acc.camp, D.campuses);
+    const subjs = series(acc.subj, D.subjects).sort((a,b)=>b.avg-a.avg);
+    const kinds = series(acc.kind, D.kinds).sort((a,b)=>b.avg-a.avg);
+    const years = series(acc.year, D.years);
+
+    // KPI 1-2
+    document.getElementById('k1').textContent = fmt(overall);
+    document.getElementById('k1s').textContent = acc.ns.toLocaleString()+' scored assessments';
+    document.getElementById('k2').textContent = acc.n.toLocaleString();
+    document.getElementById('k2s').textContent = (acc.n-acc.ns).toLocaleString()+' with no score recorded';
+
+    // KPI 3-4
+    const best = camps.slice().sort((a,b)=>b.avg-a.avg)[0];
+    if(best){
+      document.getElementById('k3').textContent = best.avg.toFixed(2)+'%';
+      document.getElementById('k3s').textContent = best.label;
+    } else {
+      document.getElementById('k3').textContent='\u2014';
+      document.getElementById('k3s').textContent='no campus in view';
+    }
+    if(camps.length>1){
+      const vals=camps.map(c=>c.avg);
+      const spread=Math.max.apply(null,vals)-Math.min.apply(null,vals);
+      document.getElementById('k4').textContent = spread.toFixed(2);
+      document.getElementById('k4s').textContent = 'points between highest and lowest campus';
+    } else {
+      document.getElementById('k4').textContent='\u2014';
+      document.getElementById('k4s').textContent='needs at least two campuses';
+    }
+
+    // 1. campus bars (horizontal, highest at top)
+    const c1s = camps.slice().sort((a,b)=>a.avg-b.avg);
+    const c1y = c1s.map(c=>+c.avg.toFixed(2));
+    const lo1 = Math.min.apply(null,c1y), hi1 = Math.max.apply(null,c1y);
+    Plotly.react('c1',[{
+      type:'bar', orientation:'h', x:c1y, y:c1s.map(c=>c.label), cliponaxis:false,
+      marker:{color:c1y.map((v,i)=> i===c1y.length-1?ACCENT:BAR), line:{width:0}},
+      text:c1y.map(v=>v.toFixed(2)+'%'), textposition:'outside',
+      textfont:{color:'#98a2b6',size:11},
+      customdata:c1s.map(c=>c.n),
+      hovertemplate:'%{y}<br>Average %{x:.2f}%<br>%{customdata:,} scored assessments<extra></extra>'
+    }], layout({
+      margin:{l:8,r:58,t:10,b:30}, bargap:0.4,
+      xaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},ticksuffix:'%',
+             range:[lo1-0.6, hi1+0.7]},
+      yaxis:{gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},automargin:true}
+    }),CFG);
+    document.getElementById('n1').textContent = camps.length>1
+      ? 'All '+camps.length+' campuses sit inside '+(hi1-lo1).toFixed(2)+' points of each other. Axis starts at '+(lo1-0.6).toFixed(1)+'%.'
+      : 'One campus in view.';
+
+    // 2. subject bars (horizontal, sorted high to low)
+    const s2 = subjs.slice().reverse();
+    Plotly.react('c2',[{
+      type:'bar', orientation:'h', x:s2.map(s=>+s.avg.toFixed(2)), y:s2.map(s=>s.label), cliponaxis:false,
+      marker:{color:s2.map((s,i)=> i===s2.length-1?ACCENT:BAR), line:{width:0}},
+      text:s2.map(s=>s.avg.toFixed(2)+'%'), textposition:'outside',
+      textfont:{color:'#98a2b6',size:11},
+      customdata:s2.map(s=>s.n),
+      hovertemplate:'%{y}<br>Average %{x:.2f}%<br>%{customdata:,} scored assessments<extra></extra>'
+    }], layout({
+      margin:{l:8,r:56,t:10,b:30}, bargap:0.35,
+      xaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},ticksuffix:'%',
+             range:[Math.min.apply(null,s2.map(s=>s.avg))-0.6, Math.max.apply(null,s2.map(s=>s.avg))+0.7]},
+      yaxis:{gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},automargin:true}
+    }),CFG);
+    document.getElementById('n2').textContent = subjs.length
+      ? subjs[0].label+' leads at '+subjs[0].avg.toFixed(2)+'%, '+subjs[subjs.length-1].label+' trails at '+subjs[subjs.length-1].avg.toFixed(2)+'%.'
+      : 'No data in view.';
+
+    // 3. assessment type
+    const k3 = kinds.slice().reverse();
+    Plotly.react('c3',[{
+      type:'bar', orientation:'h', x:k3.map(k=>+k.avg.toFixed(2)), y:k3.map(k=>k.label), cliponaxis:false,
+      marker:{color:k3.map((k,i)=> i===k3.length-1?ACCENT:BAR), line:{width:0}},
+      text:k3.map(k=>k.avg.toFixed(2)+'%'), textposition:'outside', textfont:{color:'#98a2b6',size:11},
+      customdata:k3.map(k=>k.n),
+      hovertemplate:'%{y}<br>Average %{x:.2f}%<br>%{customdata:,} scored assessments<extra></extra>'
+    }], layout({
+      margin:{l:8,r:56,t:10,b:30}, bargap:0.35,
+      xaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},ticksuffix:'%',
+             range:[Math.min.apply(null,k3.map(k=>k.avg))-0.6, Math.max.apply(null,k3.map(k=>k.avg))+0.7]},
+      yaxis:{gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},automargin:true}
+    }),CFG);
+    document.getElementById('n3').textContent = kinds.length
+      ? 'Highest: '+kinds[0].label+' ('+kinds[0].avg.toFixed(2)+'%), lowest: '+kinds[kinds.length-1].label+' ('+kinds[kinds.length-1].avg.toFixed(2)+'%).'
+      : 'No data in view.';
+
+    // 4. exam year
+    const y4 = years.slice().sort((a,b)=>a.label.localeCompare(b.label));
+    const y4v = y4.map(y=>+y.avg.toFixed(2));
+    Plotly.react('c4',[{
+      type:'bar', x:y4.map(y=>y.label), y:y4v, cliponaxis:false,
+      marker:{color:y4v.map((v,i)=> i===y4v.indexOf(Math.max.apply(null,y4v))?ACCENT:BAR), line:{width:0}},
+      text:y4v.map(v=>v.toFixed(2)+'%'), textposition:'outside', textfont:{color:'#98a2b6',size:11},
+      customdata:y4.map(y=>y.n),
+      hovertemplate:'%{x}<br>Average %{y:.2f}%<br>%{customdata:,} scored assessments<extra></extra>'
+    }], layout({
+      margin:{l:44,r:14,t:22,b:34},
+      yaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},ticksuffix:'%',
+             range:[Math.min.apply(null,y4v)-0.5, Math.max.apply(null,y4v)+0.5]},
+      xaxis:{type:'category',gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11}}
+    }),CFG);
+    document.getElementById('n4').textContent = y4.length>1
+      ? 'Exams sat in '+y4[0].label+' and '+y4[y4.length-1].label+'. Difference between the two years: '+Math.abs(y4v[0]-y4v[y4v.length-1]).toFixed(2)+' points.'
+      : (y4.length? 'Showing '+y4[0].label+' only.' : 'No data in view.');
+
+    // 5. spread dot plot
+    const cs = camps.slice().sort((a,b)=>a.avg-b.avg);
+    const vals = cs.map(c=>+c.avg.toFixed(2));
+    const lo = Math.min.apply(null,vals), hi = Math.max.apply(null,vals);
+    const pad = Math.max(0.15,(hi-lo)*0.35);
+    Plotly.react('c5',[{
+      type:'scatter', mode:'markers', x:vals, y:cs.map(c=>c.label),
+      marker:{size:13, color:vals.map(v=> v===hi?ACCENT:BAR2), line:{color:'#121828',width:2}},
+      customdata:cs.map(c=>c.n),
+      hovertemplate:'%{y}<br>Average %{x:.2f}%<br>%{customdata:,} scored assessments<extra></extra>'
+    }], layout({
+      margin:{l:8,r:24,t:14,b:34}, hovermode:'closest',
+      shapes: overall==null?[]:[{type:'line', x0:overall, x1:overall, y0:-0.5, y1:cs.length-0.5,
+        line:{color:'#98a2b6', width:1, dash:'dash'}}],
+      annotations: overall==null?[]:[{x:overall, y:1, yref:'paper', text:'overall '+overall.toFixed(2)+'%',
+        showarrow:false, font:{color:'#98a2b6',size:11}, yanchor:'bottom', xanchor:'center'}],
+      xaxis:{gridcolor:'#1f2839',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},ticksuffix:'%',
+             range:[lo-pad, hi+pad]},
+      yaxis:{gridcolor:'rgba(0,0,0,0)',zeroline:false,linecolor:'#1f2839',tickfont:{color:'#98a2b6',size:11},
+             automargin:true, range:[-0.7, cs.length-0.3]}
+    }),CFG);
+    document.getElementById('n5').textContent = cs.length>1
+      ? cs[cs.length-1].label+' is '+(cs[cs.length-1].avg-cs[0].avg).toFixed(2)+' points above '+cs[0].label+'; the full spread is '+(hi-lo).toFixed(2)+' points.'
+      : 'Needs at least two campuses in view.';
+  }
+
+  render();
+  window.addEventListener('resize',()=>{ ['c1','c2','c3','c4','c5'].forEach(id=>{ const el=document.getElementById(id); if(el && el.data) Plotly.Plots.resize(el); }); });
+})();
+</script>
+</body>
+</html>
