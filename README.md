@@ -1,49 +1,35 @@
-# School Performance and Educational KPI Analysis
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&duration=2600&pause=900&color=E11D48&center=true&vCenter=true&width=760&height=44&lines=School+Performance+%26+KPI+Analysis" alt="School Performance and KPI Analysis" />
+</p>
 
-## Business Problem
-Educational institutions manage vast ecosystems of student achievements, faculty allocations, and cross-campus logistics. This project focuses on designing an end-to-end data analytics and business intelligence pipeline to evaluate academic performance, attendance behavior, and assessment distributions across multiple campuses, departments, and academic terms. The goal is to track core Key Performance Indicators (KPIs) that assist academic directors and administrators in optimizing faculty workloads, evaluating course difficulty bands, identifying regional performance variances, and driving student retention strategies.
+<p align="center">
+  Assessment scores across five campuses, twelve subject departments and six assessment types in 2024-2025, built into a KPI dashboard where every card and chart follows the filters.
+</p>
 
----
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-121828?style=for-the-badge&logo=python&logoColor=e11d48" alt="Python" />
+  <img src="https://img.shields.io/badge/SQL_Server-121828?style=for-the-badge&logo=microsoftsqlserver&logoColor=e11d48" alt="SQL Server" />
+  <img src="https://img.shields.io/badge/Excel-121828?style=for-the-badge&logo=microsoftexcel&logoColor=e11d48" alt="Excel" />
+  <a href="https://almdawyabrahym0-pixel.github.io/School-Performance-KPI-Analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
+</p>
 
-## Methodology
-The project is built upon a standard data warehousing architecture divided into three fundamental processing phases:
+<p align="center">
+  <a href="https://almdawyabrahym0-pixel.github.io/School-Performance-KPI-Analysis/"><img src="Dashboard/Screens/Dashboard_overview.png" alt="School Performance KPI dashboard: average score by campus and by subject" width="100%" /></a>
+</p>
 
-### 1. Data Engineering & Preprocessing Pipeline (Python)
-- **Source Files:** `school_dataset.xlsx` (incorporating sheets: `fact_student_assessments`, `dim_students`, `dim_teachers`, `dim_courses`, `dim_classes`, `dim_departments`, `dim_campuses`, `dim_terms`, and `dim_guardians`) and `Stu-Ref_with_reference.xlsx`.
-- **Pipeline Implementation (`school.ipynb`):** Built an automated Python preprocessing script utilizing **Pandas** to enforce data integrity:
-  - Standardized maximum score metrics to a uniform 100-point scale (`max_mark = 100`) across all historical testing records to allow equitable evaluation benchmarks.
-  - Implemented conditional fallback validation string text for missing faculty emails (`teacher_email`) by dynamically concatenating normalized teacher names with their internal corporate codes.
-  - Resolved structural integrity issues in student profile categories, mapping erratic entries into standardized categorical labels ('Male' and 'Female').
-  - Corrected localized telecommunication anomalies within student mobile records (`mobile_num`) by stripping trailing float artifacts and padding leading zeroes for fixed lengths.
-  - Programmatically stripped leading and trailing text whitespaces across column boundaries and record attributes to prevent structural join errors.
+### What it answers
 
-### 2. Relational Database Modeling & Enterprise Views (SQL Server)
-- **Database Architecture (`SQL-View.sql`):** Designed and deployed a robust SQL relational reporting view named `V_School` to consolidate the relational schema.
-- **View Implementation:** The view handles comprehensive relational linkages using optimized `LEFT JOIN` operations, merging granular assessment facts with surrounding dimensions (Students, Classes, Courses, Teachers, Departments, Terms, and Campuses).
-- **Feature Engineering:** Programmatically engineered continuous performance metrics, computing individual score percentages `(score_points / max_mark) * 100`, alongside temporal markers such as admission years, term splits, and regional campus zone alignments.
+- **Which campus performs best.** Alex West averages 70.35%, 6th October 70.15%, and Sheikh Zayed sits lowest at 69.43%.
+- **Which departments lead and trail.** Arts tops the table at 70.86% and Business follows at 70.32%; Social Studies is lowest at 69.00%.
+- **How the cohort is doing overall.** 13,485 assessment records covering 1,800 students and 145 teachers, with an overall average of 69.83%.
+- **What the assessment mix looks like.** Assignments, midterms, projects, finals, quizzes and attendance are compared on the same 0-100 score scale.
 
-### 3. KPI Framework & Decision Matrix (Microsoft Excel)
-- **Framework Design (`KPI_Framework.xlsx`):** Formulated an enterprise-level KPI matrix sheet matching database attributes to institutional questions. It systematically documents the operational logic, calculation parameters, target user stories, and strategic executive actions driven by each academic metric.
+### How it was built
 
----
+`Scripts/school.ipynb` cleans `Data/school_dataset.xlsx` and `Data/Stu-Ref_with_reference.xlsx` in pandas, putting scores on one scale and repairing missing teacher emails and student categories; `Scripts/SQL-View.sql` builds the `V_School` view that joins assessments to students, classes, courses, teachers, departments, campuses and terms; `Documentation/KPI_Framework.xlsx` defines each KPI; `index.html` holds the pre-aggregated data behind the dashboard.
 
-## Key Insights
-- **Database Scale:** The analytical environment tracks an aggregate of 13,485 unique student assessment records, monitoring performance across 1,800 active registered learners and 145 distinct faculty members.
-- **Global Academic Benchmarks:** The normalized overall average score achieved across all evaluation modules (Assignments, Midterms, Projects, and Finals) stands at **69.83%**.
-- **Campus Performance Disparities:** The `Alex West` campus recorded the highest educational performance level with an overall score average of **70.35%**, followed closely by `6th October` at **70.15%**. Conversely, `Sheikh Zayed` registered the lowest institutional performance floor at **69.43%**.
-- **Departmental Efficiency Levels:** Educational performance peaks within the `Arts` department, maintaining a top tier score average of **70.86%**, with `Business` following at **70.32%**. In contrast, the `Social Studies` department exhibits the lowest relative baseline with a score average of **69.00%**.
-
----
-
-## Repository Structure
-- `Data/`
-  - `school_dataset.xlsx` (Primary relational excel database sheets)
-  - `Stu-Ref_with_reference.xlsx` (Auxiliary demographic reference tables)
-- `Scripts/`
-  - `school.ipynb` (Automated data cleaning and local database staging script)
-  - `SQL-View.sql` (Production-ready relational view script for BI reporting layers)
-- `Documentation/`
-  - `KPI_Framework.xlsx` (KPI architectural logic and strategic decision-making matrix)
-
----
-**Developed by:** Eng. Ibrahim Hassan Ibrahim Al-Maadawi
+<p align="center">
+  <a href="https://github.com/almdawyabrahym0-pixel/School-Performance-KPI-Analysis"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
+  <a href="https://almdawyabrahym0-pixel.github.io/School-Performance-KPI-Analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
+  <a href="https://almdawyabrahym0-pixel.github.io/Portfolio/"><img src="https://img.shields.io/badge/Portfolio-0a0d14?style=for-the-badge&logo=googlechrome&logoColor=e11d48" alt="Portfolio" /></a>
+</p>
