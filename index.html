@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>School Performance KPI</title>
-<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js" charset="utf-8"></script>
 <style>
   :root{
     --bg:#0a0d14; --card:#121828; --line:#1f2839; --text:#e9edf5; --muted:#98a2b6;
@@ -33,6 +33,11 @@
     transition:border-color .12s,color .12s}
   .pill:hover{color:var(--text);border-color:#2f3d54}
   .pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .reset{font:inherit;font-size:12px;background:none;border:none;color:var(--muted);
+    text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0;margin-left:auto}
+  .reset:hover{color:var(--text)}
+  .empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);
+    font-size:13px;text-align:center;padding:0 10px}
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
   .kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
@@ -68,7 +73,7 @@
     <div class="hrow">
       <div>
         <h1>School Performance KPI</h1>
-        <p class="sub">Assessment scores across five campuses, twelve subject departments and eight assessment types, 2024&ndash;2025. Filter the view and every card and chart follows.</p>
+        <p class="sub">Assessment scores across five campuses, twelve subject departments and six assessment types, 2024&ndash;2025. Filter the view and every card and chart follows.</p>
       </div>
       <a class="src" href="https://github.com/almdawyabrahym0-pixel/School-Performance-KPI-Analysis" target="_blank" rel="noopener">Source data &rarr;</a>
     </div>
@@ -112,7 +117,7 @@
   </div>
 
   <footer>
-    <b>Basis.</b> Built from <code>Data/school_dataset.xlsx</code>: 13,485 assessment records joined to students, classes, courses, departments, campuses and terms; aggregated at build time into 718 filter cells and embedded as JSON. Score is <code>score_points</code>, which the project already records on a 0&ndash;100 scale (the <code>max_mark</code> column is a weighting, not the denominator). 13,067 records carry a score; the 418 without one are counted in the assessment totals but not in any average. 60 records score above 100 and are kept as recorded.
+    <b>Basis.</b> Built from <code>Data/school_dataset.xlsx</code>: 13,485 assessment records joined to students, classes, courses, departments, campuses and terms; aggregated at build time into 718 filter cells and embedded as JSON. Score is <code>score_points</code>, which the project already records on a 0&ndash;100 scale (the <code>max_mark</code> column is a weighting, not the denominator). 13,067 records carry a score; the 418 without one are counted in the assessment totals but not in any average. 60 records score above 100 and are kept as recorded. The file stores assessment types with one stray variant spelling (" quiz " next to "Quiz"); after trimming case and spaces there are six types, and the page groups them that way.
     <br><b>Reading the charts.</b> Some axes start above zero so small differences stay visible; the numbers are on every bar. These are descriptive averages of recorded assessments, not evidence that a campus, subject or assessment type causes a score.
   </footer>
 </div>
@@ -125,6 +130,15 @@
   const state = {campus:-1, subject:-1, kind:-1, year:-1};
   const CFG = {responsive:true, displayModeBar:false};
   const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+  const CHART_IDS = ["c1","c2","c3","c4","c5"];
+  function clearEmpty(id){ var e=document.getElementById(id); if(e && e.querySelector('.empty')) e.innerHTML=''; }
+  function emptyCharts(){
+    CHART_IDS.forEach(function(id){
+      var e=document.getElementById(id);
+      Plotly.purge(e);
+      e.innerHTML='<div class="empty">No assessments match these filters.</div>';
+    });
+  }
 
   function layout(extra){
     const base = {
@@ -165,6 +179,15 @@
     });
     bar.appendChild(wrap);
   });
+
+  const resetBtn=document.createElement('button');
+  resetBtn.className='reset'; resetBtn.type='button'; resetBtn.textContent='Reset filters';
+  resetBtn.addEventListener('click',function(){
+    Object.keys(state).forEach(function(k){ state[k]=-1; });
+    bar.querySelectorAll('[data-key]').forEach(function(el){ el.classList.toggle('active',+el.dataset.val===-1); });
+    render();
+  });
+  bar.appendChild(resetBtn);
 
   // ---------- aggregation ----------
   function add(map,key,ns,sum){ const a=map.get(key)||{n:0,sum:0}; a.n+=ns; a.sum+=sum; map.set(key,a); }
@@ -230,6 +253,17 @@
       document.getElementById('k4s').textContent='needs at least two campuses';
     }
 
+    if(!acc.ns){
+      emptyCharts();
+      ['k1','k2','k3','k4'].forEach(function(id){ document.getElementById(id).textContent='\u2014'; });
+      document.getElementById('k1s').textContent='no scored assessments in view';
+      document.getElementById('k2s').textContent='no assessments in view';
+      document.getElementById('k3s').textContent='no campus in view';
+      document.getElementById('k4s').textContent='no campus in view';
+      ['n1','n2','n3','n4','n5'].forEach(function(id){ document.getElementById(id).textContent='No assessments match these filters.'; });
+      return;
+    }
+    CHART_IDS.forEach(clearEmpty);
     // 1. campus bars (horizontal, highest at top)
     const c1s = camps.slice().sort((a,b)=>a.avg-b.avg);
     const c1y = c1s.map(c=>+c.avg.toFixed(2));
