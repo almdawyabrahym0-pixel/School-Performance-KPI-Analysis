@@ -9,6 +9,9 @@
   :root{
     --bg:#0a0d14; --card:#121828; --line:#1f2839; --text:#e9edf5; --muted:#98a2b6;
     --accent:#e11d48; --bar:#33415c; --bar2:#5c6b85;
+  
+    --brand:#2F7D5D; --brand-soft:rgba(47,125,93,0.2); --brand-line:rgba(47,125,93,0.55);
+    --brand-edge:rgba(47,125,93,0.22); --brand-rule:rgba(47,125,93,0.55); --brand-edge-hover:rgba(47,125,93,0.45);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -65,52 +68,77 @@
     .filters{gap:10px 16px;padding:12px}
     .kpi .v{font-size:21px}
   }
+  /* ---- brand on the cards ------------------------------------------------
+     Project mark in every card header and KPI card, brand colour as a hairline.
+     Reusable: set the --brand* custom properties and swap the mark markup. */
+  .card,.kpi{border-color:var(--brand-edge);border-top:2px solid var(--brand-rule)}
+  .card:hover,.kpi:hover{border-color:var(--brand-edge-hover)}
+  .mark{font:700 9px/1 inherit;letter-spacing:.08em;color:var(--brand);opacity:.85;flex:none}
+  .card h2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .krow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .krow>.k,.krow>.kl{flex:1 1 auto;min-width:0}
+  .brandhead{display:flex;flex-wrap:wrap;gap:16px 18px;align-items:flex-start;
+    padding:20px 22px;border-radius:16px;margin:0 0 4px;
+    background:linear-gradient(135deg,var(--brand-soft) 0%,rgba(18,24,40,.94) 62%);
+    border:1px solid var(--brand-line)}
+  .brandmark{flex:none;display:flex;align-items:center;justify-content:center;
+    width:54px;height:54px;border-radius:14px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.38)}
+  .brandmark svg{fill:var(--brand);width:29px;height:29px}
+  .brandmark.typo{color:var(--brand);font-weight:700;font-size:15px;letter-spacing:.05em}
+  .brandcopy{flex:1 1 420px;min-width:0}
+  .brandhead h1{margin:0}
+  .brandhead .sub{margin:6px 0 0}
+  .brandhead .src,.brandhead .srclink{margin-left:auto;align-self:flex-start}
+  @media (max-width:560px){
+    .brandhead{padding:16px} .brandmark{width:46px;height:46px;border-radius:12px}
+    .brandhead .src,.brandhead .srclink{margin-left:0}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="hrow">
-      <div>
+  <!-- brand header card: title, description and the project mark -->
+    <section class="brandhead">
+      <span class="brandmark typo" aria-hidden="true">KPI</span>
+      <div class="brandcopy">
         <h1>School Performance KPI</h1>
         <p class="sub">Assessment scores across five campuses, twelve subject departments and six assessment types, 2024&ndash;2025. Filter the view and every card and chart follows.</p>
       </div>
       <a class="src" href="https://github.com/almdawyabrahym0-pixel/School-Performance-KPI-Analysis" target="_blank" rel="noopener">Source data &rarr;</a>
-    </div>
-  </header>
+    </section>
 
   <div class="filters" id="filters"></div>
 
   <div class="kpis">
-    <div class="kpi"><div class="k">Average score</div><div class="v" id="k1">&mdash;</div><div class="s" id="k1s">&nbsp;</div></div>
-    <div class="kpi"><div class="k">Assessments in view</div><div class="v" id="k2">&mdash;</div><div class="s" id="k2s">&nbsp;</div></div>
-    <div class="kpi"><div class="k">Highest campus</div><div class="v" id="k3">&mdash;</div><div class="s" id="k3s">&nbsp;</div></div>
-    <div class="kpi"><div class="k">Campus spread</div><div class="v" id="k4">&mdash;</div><div class="s" id="k4s">&nbsp;</div></div>
+    <div class="kpi"><div class="krow"><div class="k">Average score</div><span class="mark" aria-hidden="true">KPI</span></div><div class="v" id="k1">&mdash;</div><div class="s" id="k1s">&nbsp;</div></div>
+    <div class="kpi"><div class="krow"><div class="k">Assessments in view</div><span class="mark" aria-hidden="true">KPI</span></div><div class="v" id="k2">&mdash;</div><div class="s" id="k2s">&nbsp;</div></div>
+    <div class="kpi"><div class="krow"><div class="k">Highest campus</div><span class="mark" aria-hidden="true">KPI</span></div><div class="v" id="k3">&mdash;</div><div class="s" id="k3s">&nbsp;</div></div>
+    <div class="kpi"><div class="krow"><div class="k">Campus spread</div><span class="mark" aria-hidden="true">KPI</span></div><div class="v" id="k4">&mdash;</div><div class="s" id="k4s">&nbsp;</div></div>
   </div>
 
   <div class="grid">
     <div class="card">
-      <h2>Average score by campus</h2>
+      <h2>Average score by campus<span class="mark" aria-hidden="true">KPI</span></h2>
       <p class="note" id="n1">All five campuses are within one point of each other.</p>
       <div class="chart" id="c1"></div>
     </div>
     <div class="card">
-      <h2>Average score by subject</h2>
+      <h2>Average score by subject<span class="mark" aria-hidden="true">KPI</span></h2>
       <p class="note" id="n2">Departments teaching the filtered assessments, highest at the top.</p>
       <div class="chart" id="c2"></div>
     </div>
     <div class="card">
-      <h2>Average score by assessment type</h2>
+      <h2>Average score by assessment type<span class="mark" aria-hidden="true">KPI</span></h2>
       <p class="note" id="n3">Midterms sit lowest of the main assessment types.</p>
       <div class="chart" id="c3"></div>
     </div>
     <div class="card">
-      <h2>Average score by exam year</h2>
+      <h2>Average score by exam year<span class="mark" aria-hidden="true">KPI</span></h2>
       <p class="note" id="n4">The dataset covers exams sat in 2024 and 2025.</p>
       <div class="chart" id="c4"></div>
     </div>
     <div class="card span2">
-      <h2>How far apart the campuses are</h2>
+      <h2>How far apart the campuses are<span class="mark" aria-hidden="true">KPI</span></h2>
       <p class="note" id="n5">Each dot is a campus average; the dashed line is the overall average for the current filters.</p>
       <div class="chart" id="c5" style="height:260px"></div>
     </div>
