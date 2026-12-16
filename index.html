@@ -73,7 +73,7 @@
      Reusable: set the --brand* custom properties and swap the mark markup. */
   .card,.kpi{border-color:var(--brand-edge);border-top:2px solid var(--brand-rule)}
   .card:hover,.kpi:hover{border-color:var(--brand-edge-hover)}
-  .mark{font:700 9px/1 inherit;letter-spacing:.08em;color:var(--brand);opacity:.85;flex:none}
+  .mark{width:14px;height:14px;flex:none;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
   .card h2{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .krow{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .krow>.k,.krow>.kl{flex:1 1 auto;min-width:0}
@@ -83,8 +83,9 @@
     border:1px solid var(--brand-line)}
   .brandmark{flex:none;display:flex;align-items:center;justify-content:center;
     width:54px;height:54px;border-radius:14px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.38)}
-  .brandmark svg{fill:var(--brand);width:29px;height:29px}
+  .brandmark svg{width:29px;height:29px;fill:none;stroke:var(--brand);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .brandmark.typo{color:var(--brand);font-weight:700;font-size:15px;letter-spacing:.05em}
+  .brandmark svg use,.mark use{pointer-events:none}
   .brandcopy{flex:1 1 420px;min-width:0}
   .brandhead h1{margin:0}
   .brandhead .sub{margin:6px 0 0}
@@ -96,10 +97,12 @@
 </style>
 </head>
 <body>
+<!-- project mark: Lucide "school" (ISC) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="brandmark" viewBox="0 0 24 24"><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M18 4.933V21"/><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6"/><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11"/><path d="M6 4.933V21"/><circle cx="12" cy="9" r="2"/></symbol></svg>
 <div class="wrap">
   <!-- brand header card: title, description and the project mark -->
     <section class="brandhead">
-      <span class="brandmark typo" aria-hidden="true">KPI</span>
+      <span class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><use href="#brandmark"/></svg></span>
       <div class="brandcopy">
         <h1>School Performance KPI</h1>
         <p class="sub">Assessment scores across five campuses, twelve subject departments and six assessment types, 2024&ndash;2025. Filter the view and every card and chart follows.</p>
@@ -110,35 +113,35 @@
   <div class="filters" id="filters"></div>
 
   <div class="kpis">
-    <div class="kpi"><div class="krow"><div class="k">Average score</div><span class="mark" aria-hidden="true">KPI</span></div><div class="v" id="k1">&mdash;</div><div class="s" id="k1s">&nbsp;</div></div>
-    <div class="kpi"><div class="krow"><div class="k">Assessments in view</div><span class="mark" aria-hidden="true">KPI</span></div><div class="v" id="k2">&mdash;</div><div class="s" id="k2s">&nbsp;</div></div>
-    <div class="kpi"><div class="krow"><div class="k">Highest campus</div><span class="mark" aria-hidden="true">KPI</span></div><div class="v" id="k3">&mdash;</div><div class="s" id="k3s">&nbsp;</div></div>
-    <div class="kpi"><div class="krow"><div class="k">Campus spread</div><span class="mark" aria-hidden="true">KPI</span></div><div class="v" id="k4">&mdash;</div><div class="s" id="k4s">&nbsp;</div></div>
+    <div class="kpi"><div class="krow"><div class="k">Average score</div><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></div><div class="v" id="k1">&mdash;</div><div class="s" id="k1s">&nbsp;</div></div>
+    <div class="kpi"><div class="krow"><div class="k">Assessments in view</div><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></div><div class="v" id="k2">&mdash;</div><div class="s" id="k2s">&nbsp;</div></div>
+    <div class="kpi"><div class="krow"><div class="k">Highest campus</div><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></div><div class="v" id="k3">&mdash;</div><div class="s" id="k3s">&nbsp;</div></div>
+    <div class="kpi"><div class="krow"><div class="k">Campus spread</div><svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></div><div class="v" id="k4">&mdash;</div><div class="s" id="k4s">&nbsp;</div></div>
   </div>
 
   <div class="grid">
     <div class="card">
-      <h2>Average score by campus<span class="mark" aria-hidden="true">KPI</span></h2>
+      <h2>Average score by campus<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h2>
       <p class="note" id="n1">All five campuses are within one point of each other.</p>
       <div class="chart" id="c1"></div>
     </div>
     <div class="card">
-      <h2>Average score by subject<span class="mark" aria-hidden="true">KPI</span></h2>
+      <h2>Average score by subject<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h2>
       <p class="note" id="n2">Departments teaching the filtered assessments, highest at the top.</p>
       <div class="chart" id="c2"></div>
     </div>
     <div class="card">
-      <h2>Average score by assessment type<span class="mark" aria-hidden="true">KPI</span></h2>
+      <h2>Average score by assessment type<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h2>
       <p class="note" id="n3">Midterms sit lowest of the main assessment types.</p>
       <div class="chart" id="c3"></div>
     </div>
     <div class="card">
-      <h2>Average score by exam year<span class="mark" aria-hidden="true">KPI</span></h2>
+      <h2>Average score by exam year<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h2>
       <p class="note" id="n4">The dataset covers exams sat in 2024 and 2025.</p>
       <div class="chart" id="c4"></div>
     </div>
     <div class="card span2">
-      <h2>How far apart the campuses are<span class="mark" aria-hidden="true">KPI</span></h2>
+      <h2>How far apart the campuses are<svg class="mark" aria-hidden="true"><use href="#brandmark"/></svg></h2>
       <p class="note" id="n5">Each dot is a campus average; the dashed line is the overall average for the current filters.</p>
       <div class="chart" id="c5" style="height:260px"></div>
     </div>
