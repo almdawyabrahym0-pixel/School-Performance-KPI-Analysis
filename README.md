@@ -28,6 +28,10 @@
 
 `Scripts/school.ipynb` cleans `Data/school_dataset.xlsx` and `Data/Stu-Ref_with_reference.xlsx` in pandas, putting scores on one scale and repairing missing teacher emails and student categories; `Scripts/SQL-View.sql` builds the `V_School` view that joins assessments to students, classes, courses, teachers, departments, campuses and terms; `Documentation/KPI_Framework.xlsx` defines each KPI; `index.html` holds the pre-aggregated data behind the dashboard.
 
+### Data source and limits
+
+`Data/school_dataset.xlsx` is a practice dataset, and its own README sheet says so: a messy multi-table file built for data-modelling exercises, with keys that do not match across tables and values that need cleaning. The fact table holds 13,485 assessment records; 418 carry no score, 60 sit above 100 (the highest at 138.9), and labels are inconsistent, with both "Present" and "present", "Quiz" and " quiz ". `max_mark` runs from 10 to 100 but is not the denominator of `score_points`, which already sits on a 0-100 scale, so the model sets it to 100 and reports scores on that scale without applying the weighting. Student, teacher and guardian names, emails and phone numbers come with the sample file and are not verified as real people. Every figure describes this practice file, and the campus averages (69.43% to 70.35%) sit inside a single point, so they say nothing about any real school.
+
 <p align="center">
   <a href="https://github.com/almdawyabrahym0-pixel/School-Performance-KPI-Analysis"><img src="https://img.shields.io/badge/Repository-121828?style=for-the-badge&logo=github&logoColor=white" alt="Repository" /></a>
   <a href="https://almdawyabrahym0-pixel.github.io/School-Performance-KPI-Analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
