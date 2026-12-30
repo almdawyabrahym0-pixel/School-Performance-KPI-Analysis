@@ -13,6 +13,40 @@
   <a href="https://almdawyabrahym0-pixel.github.io/School-Performance-KPI-Analysis/"><img src="https://img.shields.io/badge/Live_dashboard-e11d48?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live dashboard" /></a>
 </p>
 
+## Architecture
+
+<p align="center">
+  <img src="docs/ARCHITECTURE.svg" alt="School performance architecture: two workbooks with eleven sheets, pandas cleaning notebook, SQL Server view, KPI framework workbook, Excel dashboard and static page" width="100%" />
+</p>
+
+Two workbooks are cleaned into one assessment fact with seven dimensions, the SQL view joins them, and the KPI framework workbook defines each card before the dashboard shows it. The campus figure is built from the student's campus, which is the only join that reproduces the published numbers.
+
+## Dashboard
+
+<p align="center">
+  <a href="https://almdawyabrahym0-pixel.github.io/School-Performance-KPI-Analysis/"><img src="Dashboard/Screens/web_overview.png" alt="School KPI dashboard, live page: average score, records, best campus, campus spread, score by campus and subject" width="100%" /></a>
+</p>
+<p align="center">
+  <img src="Dashboard/Screens/web_detail.png" alt="School KPI dashboard, live page: score by assessment type and exam year, and how far apart the campuses are" width="100%" />
+</p>
+<p align="center"><sub>Screenshots captured from the live page on 30 December 2026, 2400 px wide.</sub></p>
+
+## Running it from zero
+
+```bash
+pip install pandas openpyxl jupyter
+jupyter notebook Scripts/school.ipynb
+```
+
+The full walkthrough, including the data step and the SQL Server load, is in
+[`docs/RUNBOOK.md`](docs/RUNBOOK.md).
+
+## Documentation
+
+- [`docs/DATA_SOURCE.md`](docs/DATA_SOURCE.md) - where the data comes from, its period, size and licence.
+- [`docs/DATA_QUALITY_CHECKS.md`](docs/DATA_QUALITY_CHECKS.md) - every check run against the files, with its result.
+- [`docs/RUNBOOK.md`](docs/RUNBOOK.md) - setup, data, pipeline, SQL load and dashboard rebuild.
+
 <p align="center">
   <a href="https://almdawyabrahym0-pixel.github.io/School-Performance-KPI-Analysis/"><img src="Dashboard/Screens/Dashboard_overview.png" alt="School Performance KPI dashboard: average score by campus and by subject" width="100%" /></a>
 </p>
